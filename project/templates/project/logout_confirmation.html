@@ -1,0 +1,17 @@
+<!--
+    File: logout_confirmation.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Page shown after logging out, with links to log back in or keep browsing.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Logged out{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>You are logged out</h1>
+    <p>Thanks for visiting the Tool Library.</p>
+    <div class="form-actions">
+        <a class="button" href="{% url 'login' %}">Log in again</a>
+        <a href="{% url 'show_all_tools' %}">Browse tools</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+<!--
+    File: _report_nav.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Small include with links to the three report pages, shown at the top of each.
+-->
+<nav class="report-nav">
+    <a href="{% url 'popular_tools_report' %}">Most borrowed tools</a>
+    <a href="{% url 'overdue_report' %}">Overdue loans</a>
+    <a href="{% url 'member_summary_report' %}">Member summary</a>
+</nav>

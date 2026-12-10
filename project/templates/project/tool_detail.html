@@ -1,0 +1,83 @@
+<!--
+    File: tool_detail.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Detail page for one tool: info, owner, reserved dates, rating, and reviews.
+-->
+{% extends 'project/base.html' %}
+{% block title %}{{ tool.name }}{% endblock %}
+{% block content %}
+<h1>{{ tool.name }}</h1>
+
+<div class="detail-layout">
+    <div>
+        {% if tool.get_image_url %}
+        <img src="{{ tool.get_image_url }}" alt="{{ tool.name }}">
+        {% else %}
+        <img src="https://mmt-am.com/wp-content/uploads/2022/12/no_Image.jpg" alt="No image available">
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="panel">
+            {% with loan=tool.current_loan %}
+                {% if loan %}
+                    {% if loan.is_overdue %}
+                    <span class="badge badge-overdue">Overdue since {{ loan.due_date|date:"M j" }}</span>
+                    {% else %}
+                    <span class="badge badge-out">Out until {{ loan.due_date|date:"M j" }}</span>
+                    {% endif %}
+                {% else %}
+                <span class="badge badge-available">Available</span>
+                {% endif %}
+            {% endwith %}
+
+            <p>{{ tool.description }}</p>
+            <p class="meta">Category: {{ tool.category }}</p>
+            <p class="meta">Condition: {{ tool.condition }}</p>
+            <p class="meta">Owner: <a href="{% url 'show_member' tool.owner.pk %}">{{ tool.owner }}</a>, {{ tool.owner.neighborhood }}</p>
+            <p class="meta">
+                Rating:
+                {% if tool.get_avg_rating %}{{ tool.get_avg_rating|floatformat:1 }} / 5{% else %}no reviews yet{% endif %}
+            </p>
+
+            <div class="form-actions">
+                {% if is_owner %}
+                    {# only the owner edits; Delete is hidden once the tool has loan history #}
+                    <a class="button" href="{% url 'update_tool' tool.pk %}">Edit</a>
+                    {% if tool.can_delete %}
+                    <a class="button button-danger" href="{% url 'delete_tool' tool.pk %}">Delete</a>
+                    {% endif %}
+                {% elif user.is_authenticated %}
+                    <a class="button" href="{% url 'request_loan' tool.pk %}">Borrow</a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'show_tool' tool.pk %}">Log in to borrow this tool</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Reserved dates</h2>
+            {# only dates are shown: borrower names stay private #}
+            {% for loan in tool.approved_loans %}
+                <p class="meta">{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</p>
+            {% empty %}
+                <p class="empty">No upcoming reservations.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Reviews</h2>
+    {% for review in tool.get_reviews %}
+        <p>
+            <strong>{{ review.rating }}/5</strong> by
+            <a href="{% url 'show_member' review.loan.borrower.pk %}">{{ review.loan.borrower }}</a>
+            <span class="meta">on {{ review.date|date:"M j, Y" }}</span><br>
+            {{ review.comment }}
+        </p>
+    {% empty %}
+        <p class="empty">No reviews yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!--
+    File: member_summary_report.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Report with one row per member: tools owned, tools borrowed, and average rating received.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Member summary{% endblock %}
+{% block content %}
+<h1>Member summary</h1>
+{% include 'project/_report_nav.html' %}
+<p class="report-note">"Borrowed" counts approved and returned loans. The rating is the average across reviews of the member's tools.</p>
+
+{% if rows %}
+<table class="data-table">
+    <tr>
+        <th>Member</th>
+        <th>Neighborhood</th>
+        <th class="num">Tools owned</th>
+        <th class="num">Tools borrowed</th>
+        <th class="num">Average rating received</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+        <td><a href="{% url 'show_member' row.member.pk %}">{{ row.member }}</a></td>
+        <td>{{ row.member.neighborhood }}</td>
+        <td class="num">{{ row.num_owned }}</td>
+        <td class="num">{{ row.num_borrowed }}</td>
+        <td class="num">
+            {% if row.avg_rating %}{{ row.avg_rating|floatformat:1 }} / 5{% else %}no reviews{% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">There are no members yet.</p>
+{% endif %}
+{% endblock %}

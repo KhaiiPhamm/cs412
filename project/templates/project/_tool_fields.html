@@ -1,0 +1,49 @@
+<!--
+    File: _tool_fields.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Input fields shared by the create and update tool pages, with a hand-written category datalist and condition dropdown.
+-->
+{{ form.non_field_errors }}
+
+<p>
+    <label for="id_name">Name:</label>
+    {{ form.name }}
+    {{ form.name.errors }}
+</p>
+<p>
+    <label for="id_description">Description:</label>
+    {{ form.description }}
+    {{ form.description.errors }}
+</p>
+<p>
+    {# free-form text, but the datalist suggests the categories that already exist #}
+    <label for="id_category">Category:</label>
+    <input type="text" name="category" id="id_category" list="category-options"
+           value="{{ form.category.value|default_if_none:'' }}" maxlength="100" required>
+    <datalist id="category-options">
+        {% for category in categories %}
+        <option value="{{ category }}">
+        {% endfor %}
+    </datalist>
+    {{ form.category.errors }}
+</p>
+<p>
+    {# the three allowed conditions; the saved one is pre-selected when editing #}
+    <label for="id_condition">Condition:</label>
+    <select name="condition" id="id_condition">
+        {% for condition in conditions %}
+        <option value="{{ condition }}" {% if form.condition.value == condition %}selected{% endif %}>{{ condition }}</option>
+        {% endfor %}
+    </select>
+    {{ form.condition.errors }}
+</p>
+<p>
+    <label for="id_image">Image URL (optional):</label>
+    {{ form.image }}
+    {{ form.image.errors }}
+</p>
+<p>
+    <label for="id_image_file">Or upload an image (optional):</label>
+    {{ form.image_file }}
+    {{ form.image_file.errors }}
+</p>

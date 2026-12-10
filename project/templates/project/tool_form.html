@@ -1,0 +1,26 @@
+<!--
+    File: tool_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Form for listing a new tool.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Add a tool{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Add a tool</h1>
+    {% if me %}
+    {# multipart is needed because an image can be uploaded #}
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'project/_tool_fields.html' %}
+        <div class="form-actions">
+            <button type="submit" class="button">Add tool</button>
+            <a href="{% url 'show_all_tools' %}">Cancel</a>
+        </div>
+    </form>
+    {% else %}
+    <p>Your login is not linked to a member profile yet.
+        <a href="{% url 'create_member' %}">Register as a member</a> to list tools.</p>
+    {% endif %}
+</div>
+{% endblock %}

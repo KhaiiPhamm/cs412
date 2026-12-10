@@ -1,0 +1,27 @@
+<!--
+    File: member_list.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Table of every member with neighborhood and number of tools owned.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1>Members</h1>
+
+<table class="data-table">
+    <tr>
+        <th>Name</th>
+        <th>Neighborhood</th>
+        <th>Tools owned</th>
+        <th>Joined</th>
+    </tr>
+    {% for member in members %}
+    <tr>
+        <td><a href="{% url 'show_member' member.pk %}">{{ member }}</a></td>
+        <td>{{ member.neighborhood }}</td>
+        <td>{{ member.num_tools }}</td>
+        <td>{{ member.date_joined|date:"M j, Y" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

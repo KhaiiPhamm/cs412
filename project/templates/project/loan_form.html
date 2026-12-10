@@ -1,0 +1,45 @@
+<!--
+    File: loan_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Form for asking to borrow a tool for a range of dates.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Borrow {{ tool.name }}{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Borrow {{ tool.name }}</h1>
+    <p class="meta">Owner: {{ tool.owner }}. The owner must approve your request.</p>
+
+    {% if me %}
+    <h2>Already reserved</h2>
+    {% for loan in tool.approved_loans %}
+        <p class="meta">{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</p>
+    {% empty %}
+        <p class="empty">No upcoming reservations.</p>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {# plain HTML date inputs; the saved text is kept when the form is shown again with errors #}
+        <p>
+            <label for="id_start_date">Start date:</label>
+            <input type="date" name="start_date" id="id_start_date" value="{{ form.start_date.value|default_if_none:'' }}" required>
+            {{ form.start_date.errors }}
+        </p>
+        <p>
+            <label for="id_due_date">Due date:</label>
+            <input type="date" name="due_date" id="id_due_date" value="{{ form.due_date.value|default_if_none:'' }}" required>
+            {{ form.due_date.errors }}
+        </p>
+        <div class="form-actions">
+            <button type="submit" class="button">Send request</button>
+            <a href="{% url 'show_tool' tool.pk %}">Cancel</a>
+        </div>
+    </form>
+    {% else %}
+    <p>Your login is not linked to a member profile yet.
+        <a href="{% url 'create_member' %}">Register as a member</a> to borrow tools.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!--
+    File: review_list.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Table of every review with its tool, reviewer, rating, comment, and date.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1>Reviews</h1>
+
+{# filter form: it submits with GET, so the choices show up in the URL #}
+<form method="GET" action="{% url 'show_all_reviews' %}" class="filter-form">
+    <div class="filter-field filter-wide">
+        <label for="tool">Tool name</label>
+        <input type="text" name="tool" id="tool" value="{{ tool_name }}" placeholder="Part of a tool name">
+    </div>
+    <div class="filter-field">
+        <label for="min_rating">Minimum rating</label>
+        <select name="min_rating" id="min_rating">
+            <option value="">Any</option>
+            {% for n in rating_choices %}
+            <option value="{{ n }}" {% if n == min_rating %}selected{% endif %}>{{ n }} and up</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="button">Filter</button>
+        <a href="{% url 'show_all_reviews' %}">Clear</a>
+    </div>
+</form>
+
+{% if filtering %}
+<p class="meta">{{ reviews|length }} review{{ reviews|length|pluralize }} found.</p>
+{% endif %}
+
+{% if reviews %}
+<table class="data-table">
+    <tr>
+        <th>Tool</th>
+        <th>Reviewer</th>
+        <th>Rating</th>
+        <th>Comment</th>
+        <th>Date</th>
+    </tr>
+    {% for review in reviews %}
+    <tr>
+        <td><a href="{% url 'show_tool' review.loan.tool.pk %}">{{ review.loan.tool.name }}</a></td>
+        <td><a href="{% url 'show_member' review.loan.borrower.pk %}">{{ review.loan.borrower }}</a></td>
+        <td>{{ review.rating }}/5</td>
+        <td>{{ review.comment }}</td>
+        <td>{{ review.date|date:"M j, Y" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+{% if filtering %}
+<p class="empty">No reviews match those filters.</p>
+{% else %}
+<p class="empty">No reviews have been written yet.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

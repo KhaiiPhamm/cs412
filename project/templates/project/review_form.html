@@ -1,0 +1,27 @@
+<!--
+    File: review_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Form for rating (1-5) and commenting on a returned loan.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Review {{ loan.tool.name }}{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Review {{ loan.tool.name }}</h1>
+
+    {% if allowed %}
+    <p class="meta">Borrowed {{ loan.start_date|date:"M j" }} to {{ loan.due_date|date:"M j, Y" }}. Rate it from 1 (poor) to 5 (great).</p>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="button">Post review</button>
+            <a href="{% url 'my_loans' %}">Cancel</a>
+        </div>
+    </form>
+    {% else %}
+    <p>This loan cannot be reviewed: it has not been returned yet, or you already reviewed it.</p>
+    <div class="form-actions"><a href="{% url 'my_loans' %}">Back to My Loans</a></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+<!--
+    File: my_loans.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: The logged-in member's borrowed loans grouped by state, with Cancel and Write review actions.
+-->
+{% extends 'project/base.html' %}
+{% block title %}My Loans{% endblock %}
+{% block content %}
+<h1>My Loans</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+{% if me %}
+<div class="panel">
+    <h2>Requested (waiting for the owner)</h2>
+    {% if requested %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Owner</th><th>Dates</th><th></th></tr>
+        {% for loan in requested %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td>{{ loan.tool.owner }}</td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>
+                <form method="POST" action="{% url 'cancel_loan' loan.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-danger">Cancel</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">No pending requests.</p>{% endif %}
+</div>
+
+<div class="panel">
+    <h2>Approved</h2>
+    {% if approved %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Owner</th><th>Dates</th><th></th></tr>
+        {% for loan in approved %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td>{{ loan.tool.owner }}</td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>
+                {% if loan.is_overdue %}<span class="badge badge-overdue">Overdue</span>
+                {% else %}<span class="badge badge-approved">Approved</span>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">Nothing approved right now.</p>{% endif %}
+</div>
+
+<div class="panel">
+    <h2>Returned</h2>
+    {% if returned %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Owner</th><th>Dates</th><th>Returned</th><th></th></tr>
+        {% for loan in returned %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td>{{ loan.tool.owner }}</td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>{{ loan.date_returned|date:"M j, Y" }}</td>
+            <td>
+                {% if loan.has_review %}Reviewed
+                {% else %}<a class="button" href="{% url 'create_review' loan.pk %}">Write review</a>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">No returned loans yet.</p>{% endif %}
+</div>
+
+<div class="panel">
+    <h2>Declined</h2>
+    {% if declined %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Owner</th><th>Dates</th></tr>
+        {% for loan in declined %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td>{{ loan.tool.owner }}</td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">No declined requests.</p>{% endif %}
+</div>
+
+{% else %}
+<p>Your login is not linked to a member profile yet.
+    <a href="{% url 'create_member' %}">Register as a member</a> to borrow tools.</p>
+{% endif %}
+{% endblock %}

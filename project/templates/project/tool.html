@@ -1,0 +1,46 @@
+<!--
+    File: tool_list.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Home page showing every tool as a card with its availability badge.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<h1>Tools to borrow</h1>
+
+{% if tools %}
+<div class="card-grid">
+    {% for tool in tools %}
+    <article class="tool-card">
+        <a href="{% url 'show_tool' tool.pk %}">
+            {% if tool.get_image_url %}
+            <img src="{{ tool.get_image_url }}" alt="{{ tool.name }}">
+            {% else %}
+            <img src="https://mmt-am.com/wp-content/uploads/2022/12/no_Image.jpg" alt="No image available">
+            {% endif %}
+        </a>
+        <div class="card-body">
+            <h2><a href="{% url 'show_tool' tool.pk %}">{{ tool.name }}</a></h2>
+            <p class="meta">{{ tool.category }}, {{ tool.condition }}</p>
+            <p class="meta">Owner: <a href="{% url 'show_member' tool.owner.pk %}">{{ tool.owner }}</a></p>
+
+            {# availability is computed from the tool's Approved loans, not stored #}
+            {% with loan=tool.current_loan %}
+                {% if loan %}
+                    {% if loan.is_overdue %}
+                    <span class="badge badge-overdue">Overdue since {{ loan.due_date|date:"M j" }}</span>
+                    {% else %}
+                    <span class="badge badge-out">Out until {{ loan.due_date|date:"M j" }}</span>
+                    {% endif %}
+                {% else %}
+                <span class="badge badge-available">Available</span>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty">No tools have been listed yet.</p>
+{% endif %}
+{% endblock %}

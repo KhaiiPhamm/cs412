@@ -1,0 +1,80 @@
+<!--
+    File: member_detail.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Profile page for one member (also used for the logged-in member's own profile).
+-->
+{% extends 'project/base.html' %}
+{% block title %}{% if member %}{{ member }}{% else %}My Profile{% endif %}{% endblock %}
+{% block content %}
+
+{% if member %}
+<h1>{{ member }}</h1>
+
+<div class="detail-layout">
+    <div>
+        {% if member.get_image_url %}
+        <img src="{{ member.get_image_url }}" alt="{{ member }}">
+        {% else %}
+        <img src="https://mmt-am.com/wp-content/uploads/2022/12/no_Image.jpg" alt="No image available">
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <p class="meta">Neighborhood: {{ member.neighborhood }}</p>
+        <p class="meta">Email: {{ member.email }}</p>
+        {% if member.phone %}<p class="meta">Phone: {{ member.phone }}</p>{% endif %}
+        <p class="meta">Member since {{ member.date_joined|date:"M j, Y" }}</p>
+        <p class="meta">
+            Average rating on their tools:
+            {% if member.get_avg_rating_received %}{{ member.get_avg_rating_received|floatformat:1 }} / 5{% else %}no reviews yet{% endif %}
+        </p>
+        {# only show Edit on your own profile: compare the member's User to the logged-in user #}
+        {% if user.is_authenticated and member.user == user %}
+        <a class="button" href="{% url 'update_member' %}">Edit profile</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Tools owned</h2>
+    {% for tool in member.tools.all %}
+        <p><a href="{% url 'show_tool' tool.pk %}">{{ tool.name }}</a> <span class="meta">{{ tool.category }}, {{ tool.condition }}</span></p>
+    {% empty %}
+        <p class="empty">No tools listed yet.</p>
+    {% endfor %}
+</div>
+
+<div class="panel">
+    <h2>Reviews received</h2>
+    {% for review in member.get_reviews_received %}
+        <p>
+            <strong>{{ review.rating }}/5</strong> on
+            <a href="{% url 'show_tool' review.loan.tool.pk %}">{{ review.loan.tool.name }}</a>
+            by {{ review.loan.borrower }}<br>
+            {{ review.comment }}
+        </p>
+    {% empty %}
+        <p class="empty">No reviews received yet.</p>
+    {% endfor %}
+</div>
+
+<div class="panel">
+    <h2>Reviews written</h2>
+    {% for review in member.get_reviews_written %}
+        <p>
+            <strong>{{ review.rating }}/5</strong> on
+            <a href="{% url 'show_tool' review.loan.tool.pk %}">{{ review.loan.tool.name }}</a><br>
+            {{ review.comment }}
+        </p>
+    {% empty %}
+        <p class="empty">No reviews written yet.</p>
+    {% endfor %}
+</div>
+
+{% else %}
+{# the logged-in user has no Member (e.g. a superuser): prompt instead of crashing #}
+<h1>My Profile</h1>
+<p>Your login is not linked to a member profile yet.
+    <a href="{% url 'create_member' %}">Register as a member</a> to list and borrow tools.</p>
+{% endif %}
+{% endblock %}

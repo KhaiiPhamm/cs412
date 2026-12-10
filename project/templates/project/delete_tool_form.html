@@ -1,0 +1,27 @@
+<!--
+    File: delete_tool_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Confirmation page for deleting a tool (only allowed when it has no loan history).
+-->
+{% extends 'project/base.html' %}
+{% block title %}Delete {{ tool.name }}{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Delete {{ tool.name }}?</h1>
+    {% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+    {% if tool.can_delete %}
+    <p>This permanently removes the tool from the library.</p>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="button button-danger">Yes, delete</button>
+            <a href="{% url 'show_tool' tool.pk %}">Cancel</a>
+        </div>
+    </form>
+    {% else %}
+    <p>This tool has loan history, so it cannot be deleted.</p>
+    <div class="form-actions"><a href="{% url 'show_tool' tool.pk %}">Back to the tool</a></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!--
+    File: overdue_report.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Report of approved loans past their due date and not yet returned.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Overdue loans{% endblock %}
+{% block content %}
+<h1>Overdue loans</h1>
+{% include 'project/_report_nav.html' %}
+<p class="report-note">Approved loans past their due date and not yet returned, as of {{ today|date:"M j, Y" }}. Most overdue first.</p>
+
+{% if rows %}
+<table class="data-table">
+    <tr>
+        <th>Tool</th>
+        <th>Owner</th>
+        <th>Borrower</th>
+        <th>Borrowed</th>
+        <th>Was due</th>
+        <th class="num">Days overdue</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+        <td><a href="{% url 'show_tool' row.loan.tool.pk %}">{{ row.loan.tool.name }}</a></td>
+        <td><a href="{% url 'show_member' row.loan.tool.owner.pk %}">{{ row.loan.tool.owner }}</a></td>
+        <td>
+            <a href="{% url 'show_member' row.loan.borrower.pk %}">{{ row.loan.borrower }}</a><br>
+            <span class="meta">{{ row.loan.borrower.email }}</span>
+        </td>
+        <td>{{ row.loan.start_date|date:"M j, Y" }}</td>
+        <td>{{ row.loan.due_date|date:"M j, Y" }}</td>
+        <td class="num"><span class="badge badge-overdue">{{ row.days_overdue }} day{{ row.days_overdue|pluralize }}</span></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Nothing is overdue right now.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+<!--
+    File: update_member_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Form for editing your own member profile.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Edit your profile</h1>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="button">Save changes</button>
+            <a href="{% url 'show_my_profile' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!--
+    File: create_member_form.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Registration page: username/password form plus member profile form.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Register</h1>
+    {# multipart is needed because the profile picture can be uploaded #}
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h2>Account</h2>
+        {{ user_form.as_p }}
+        <h2>Your profile</h2>
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="button">Create account</button>
+            <a href="{% url 'show_all_tools' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

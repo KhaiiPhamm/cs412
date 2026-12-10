@@ -1,0 +1,89 @@
+<!--
+    File: incoming_requests.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Loans on the logged-in member's tools: requests to approve or decline, loans to mark returned, and history.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<h1>Requests on my tools</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+{% if me %}
+<div class="panel">
+    <h2>Waiting for your answer</h2>
+    {% if requested %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Borrower</th><th>Dates</th><th></th></tr>
+        {% for loan in requested %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td><a href="{% url 'show_member' loan.borrower.pk %}">{{ loan.borrower }}</a></td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>
+                <form method="POST" action="{% url 'approve_loan' loan.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button">Approve</button>
+                </form>
+                <form method="POST" action="{% url 'decline_loan' loan.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-danger">Decline</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">No requests waiting.</p>{% endif %}
+</div>
+
+<div class="panel">
+    <h2>Approved</h2>
+    {% if approved %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Borrower</th><th>Dates</th><th>Status</th><th></th></tr>
+        {% for loan in approved %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td><a href="{% url 'show_member' loan.borrower.pk %}">{{ loan.borrower }}</a></td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>
+                {% if loan.is_overdue %}<span class="badge badge-overdue">Overdue</span>
+                {% else %}<span class="badge badge-approved">Approved</span>{% endif %}
+            </td>
+            <td>
+                <form method="POST" action="{% url 'return_loan' loan.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button">Mark returned</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">Nothing approved right now.</p>{% endif %}
+</div>
+
+<div class="panel">
+    <h2>History</h2>
+    {% if history %}
+    <table class="data-table">
+        <tr><th>Tool</th><th>Borrower</th><th>Dates</th><th>Result</th></tr>
+        {% for loan in history %}
+        <tr>
+            <td><a href="{% url 'show_tool' loan.tool.pk %}">{{ loan.tool.name }}</a></td>
+            <td><a href="{% url 'show_member' loan.borrower.pk %}">{{ loan.borrower }}</a></td>
+            <td>{{ loan.start_date|date:"M j, Y" }} to {{ loan.due_date|date:"M j, Y" }}</td>
+            <td>
+                {% if loan.state == "Returned" %}<span class="badge badge-returned">Returned {{ loan.date_returned|date:"M j" }}</span>
+                {% else %}<span class="badge badge-declined">Declined</span>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="empty">No history yet.</p>{% endif %}
+</div>
+
+{% else %}
+<p>Your login is not linked to a member profile yet.
+    <a href="{% url 'create_member' %}">Register as a member</a> to list tools.</p>
+{% endif %}
+{% endblock %}

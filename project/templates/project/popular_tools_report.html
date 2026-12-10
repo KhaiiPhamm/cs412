@@ -1,0 +1,39 @@
+<!--
+    File: popular_tools_report.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Report of the most-borrowed tools with their average ratings.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Most borrowed tools{% endblock %}
+{% block content %}
+<h1>Most borrowed tools</h1>
+{% include 'project/_report_nav.html' %}
+<p class="report-note">Counts only loans that were approved or returned. Requested and declined loans are left out.</p>
+
+{% if tools %}
+<table class="data-table">
+    <tr>
+        <th class="num">Rank</th>
+        <th>Tool</th>
+        <th>Owner</th>
+        <th>Category</th>
+        <th class="num">Times borrowed</th>
+        <th class="num">Average rating</th>
+    </tr>
+    {% for tool in tools %}
+    <tr>
+        <td class="num">{{ forloop.counter }}</td>
+        <td><a href="{% url 'show_tool' tool.pk %}">{{ tool.name }}</a></td>
+        <td><a href="{% url 'show_member' tool.owner.pk %}">{{ tool.owner }}</a></td>
+        <td>{{ tool.category }}</td>
+        <td class="num">{{ tool.num_loans }}</td>
+        <td class="num">
+            {% if tool.avg_rating %}{{ tool.avg_rating|floatformat:1 }} / 5{% else %}no reviews{% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">No tools have been borrowed yet.</p>
+{% endif %}
+{% endblock %}

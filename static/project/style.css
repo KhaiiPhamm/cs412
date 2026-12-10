@@ -1,0 +1,139 @@
+/*
+    File: style.css
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Basic styles for the Tool Library (layout, nav, tool cards,
+    badges, tables, forms). Polish is planned for Chat 3.
+*/
+:root {
+    --bg: #f4f5f2;
+    --card: #ffffff;
+    --ink: #1f2a24;
+    --muted: #5f6b64;
+    --line: #d9ddd5;
+    --accent: #1f5f46;
+    --accent-dark: #174735;
+    --amber: #a86a00;
+    --red: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+a { color: var(--accent); }
+h1 { margin: 0 0 1rem; }
+
+/* header and nav */
+.site-header {
+    background: var(--accent-dark);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1.5rem;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.1rem; }
+.nav a, .nav button {
+    color: #e4efe9; text-decoration: none; background: none; border: 0;
+    font: inherit; cursor: pointer; padding: 0;
+}
+.nav a:hover, .nav button:hover { color: #fff; text-decoration: underline; }
+.nav form { margin: 0; }
+
+.container { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+.site-footer { text-align: center; color: var(--muted); padding: 2rem 1rem; font-size: 0.9rem; }
+
+/* tool cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.tool-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    overflow: hidden; display: flex; flex-direction: column;
+}
+.tool-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e8ebe4; display: block; }
+.tool-card .card-body { padding: 0.75rem 1rem 1rem; }
+.tool-card h2 { font-size: 1.1rem; margin: 0 0 0.25rem; }
+.tool-card h2 a { text-decoration: none; }
+.meta { color: var(--muted); font-size: 0.92rem; margin: 0.15rem 0; }
+
+/* badges */
+.badge {
+    display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 600; color: #fff;
+}
+.badge-available { background: var(--accent); }
+.badge-out { background: var(--amber); }
+.badge-overdue { background: var(--red); }
+
+/* detail pages */
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; align-items: start; }
+.detail-layout img { width: 100%; border-radius: 6px; border: 1px solid var(--line); background: #e8ebe4; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.panel h2 { margin-top: 0; font-size: 1.2rem; }
+.empty { color: var(--muted); font-style: italic; }
+
+/* tables */
+.data-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+.data-table th, .data-table td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.data-table th { background: #e9ece5; }
+
+/* buttons and forms */
+.button {
+    display: inline-block; background: var(--accent); color: #fff; border: 0;
+    border-radius: 4px; padding: 0.5rem 1rem; font: inherit; cursor: pointer; text-decoration: none;
+}
+.button:hover { background: var(--accent-dark); }
+.form-page {
+    max-width: 520px; margin: 0 auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem 1.5rem;
+}
+.form-page input[type=text], .form-page input[type=email], .form-page input[type=url],
+.form-page input[type=password] { width: 100%; padding: 0.4rem; font: inherit; }
+.form-page .helptext { display: block; color: var(--muted); font-size: 0.85rem; }
+.form-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.errorlist { color: var(--red); margin: 0.25rem 0; padding-left: 1.2rem; }
+
+@media (max-width: 700px) {
+    .detail-layout { grid-template-columns: 1fr; }
+}
+
+/* Chat 2 additions: loan states, action buttons, forms with more input types */
+.badge-requested { background: #4a6a8a; }
+.badge-approved { background: var(--accent); }
+.badge-returned { background: #5f6b64; }
+.badge-declined { background: #8a8f8c; }
+.inline-form { display: inline; margin: 0; }
+.button-danger { background: var(--red); }
+.button-danger:hover { background: #8f1d17; }
+.error-box {
+    background: #fbeaea; border: 1px solid var(--red); color: var(--red);
+    border-radius: 4px; padding: 0.6rem 0.9rem;
+}
+.form-page input[type=number], .form-page input[type=date], .form-page select,
+.form-page textarea { width: 100%; padding: 0.4rem; font: inherit; }
+.form-page textarea { min-height: 6rem; }
+.form-page p { margin: 0.75rem 0; }
+.form-page label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+.data-table td .button { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+
+/* Chat 3 additions: search and filter bar (tool list, review list) */
+.filter-form {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    padding: 0.9rem 1.1rem; margin-bottom: 1rem;
+}
+.filter-field { display: flex; flex-direction: column; min-width: 140px; }
+.filter-wide { flex: 1 1 100%; }  /* search box gets its own row */
+.filter-field label { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 0.15rem; }
+.filter-field input, .filter-field select {
+    padding: 0.4rem; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+}
+.filter-actions { display: flex; align-items: center; gap: 1rem; }
+/* fixed widths so the dropdowns, both dates, and the buttons share the second row */
+.filter-field select { width: 150px; }
+.filter-field input[type=date] { width: 165px; }
+
+/* Chat 3 additions: report pages */
+.report-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; }
+.report-note { color: var(--muted); margin: 0 0 1rem; }
+.data-table td.num, .data-table th.num { text-align: right; }

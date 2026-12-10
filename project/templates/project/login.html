@@ -1,0 +1,22 @@
+<!--
+    File: login.html
+    Author: Khai Duc Pham (khaipduc@bu.edu), 12/9/2026
+    Description: Login form; sends the user back to the page they came from, or the home page.
+-->
+{% extends 'project/base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="form-page">
+    <h1>Log in</h1>
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        {# where to go after login: the page that required it, else the home page #}
+        <input type="hidden" name="next" value="{% if next %}{{ next }}{% else %}{% url 'show_all_tools' %}{% endif %}">
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="button">Log in</button>
+            <a href="{% url 'create_member' %}">Need an account? Register</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
